@@ -95,7 +95,23 @@ See [usage](docs/usage.md) for mode and diagnostic details and [development](doc
 
 ## Shared conformance tests
 
-The Go adapter in [`cmd/yini-test-adapter/`](cmd/yini-test-adapter/) runs this parser against the external `yini-test-suite`. It accepts a YINI file and an explicit lenient or strict mode, then writes parsed JSON to stdout and diagnostics to stderr. See the [development guide](docs/development.md#shared-conformance-suite) for build and run commands. CI pins `yini-test-suite` to `0.4.0rc1` and runs smoke and full conformance tests in both modes. All 542 cases currently pass.
+The Go adapter in [`cmd/yini-test-adapter/`](cmd/yini-test-adapter/) runs this parser against the external Python `yini-test-suite`, pinned to `0.4.0rc1`. It accepts a YINI file and an explicit lenient or strict mode, then writes parsed JSON to stdout and diagnostics to stderr. CI runs all shared suites in both modes.
+
+CI runs on `main`, including manual runs on `main`, save the full output, including failed test results, to the [current conformance report](./reports/conformance/yini-test-suite.txt) and commit it back to `main`. The link becomes available after the first successful publication. Each update replaces the file; Git history retains older reports. Failing tests still fail CI. PR runs test without pushing reports. Superseded runs skip publication if `main` advances before or during publication.
+
+Publication uses the built-in `GITHUB_TOKEN` with `contents: write`; repository branch rules must permit GitHub Actions to push to `main`. Pushes with this token do not recursively trigger push workflows.
+
+Run the same command as CI from the repository root after installing the pinned runner and building the adapter:
+
+```sh
+python -m pip install yini-test-suite==0.4.0rc1
+task build
+python scripts/run_conformance_tests.py
+```
+
+The final command displays stdout and stderr together and replaces `reports/conformance/yini-test-suite.txt`, preserving the suite's exit status. `task test:conformance` is a shortcut; use `task --exit-code test:conformance` to preserve the exact exit code through Task. See the [development guide](docs/development.md#shared-conformance-suite) for smoke tests and tooling checks.
+
+`/reports/conformance/` stays ignored for initially untracked local output. CI force-adds only the exact report filename on its first publication. After that file is tracked, local runs can modify it despite the ignore rule.
 
 ---
 

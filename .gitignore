@@ -19,6 +19,10 @@ coverage.*
 *.coverprofile
 profile.cov
 
+# Ignore untracked conformance output; CI force-adds only its exact report file.
+/reports/conformance/
+__pycache__/
+
 # Dependency directories (remove the comment below to include it)
 # vendor/
 

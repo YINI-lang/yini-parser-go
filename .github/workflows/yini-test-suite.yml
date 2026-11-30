@@ -9,7 +9,7 @@ on:
     workflow_dispatch:
 
 permissions:
-    contents: read
+    contents: write
 
 jobs:
     yini-test-suite:
@@ -19,6 +19,9 @@ jobs:
         steps:
             - name: Check out code
               uses: actions/checkout@v7
+              with:
+                  # Only retain GITHUB_TOKEN credentials when this run can publish.
+                  persist-credentials: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
             - name: Set up Go
               uses: actions/setup-go@v7
@@ -32,13 +35,20 @@ jobs:
                   python-version: '3.12'
 
             - name: Build Go adapter
-              run: go build -o "$RUNNER_TEMP/yini-test-adapter" ./cmd/yini-test-adapter
+              run: go build -o . ./cmd/yini-test-adapter
 
             - name: Install yini-test-suite
               run: python -m pip install yini-test-suite==0.4.0rc1
 
             - name: Run yini-test-suite against Go parser
-              run: >
-                  yini-test-suite all
-                  --all-modes
-                  --adapter "$RUNNER_TEMP/yini-test-adapter" --input '{input}' --mode '{mode}'
+              id: conformance
+              run: python scripts/run_conformance_tests.py
+
+            - name: Commit conformance report
+              # Keep failed results without changing the conformance step's outcome.
+              if: >-
+                  ${{ !cancelled()
+                      && github.event_name != 'pull_request'
+                      && github.ref == 'refs/heads/main'
+                      && (steps.conformance.outcome == 'success' || steps.conformance.outcome == 'failure') }}
+              run: python scripts/publish_conformance_report.py "$GITHUB_SHA"

@@ -14,6 +14,8 @@ Use [Task](https://taskfile.dev/) from the repository root:
 | `task test`     | Run all tests. |
 | `task test:verbose` | Run all tests without caching and show each test and subtest result. |
 | `task test:summary` | Run all tests without caching and show passed, failed, and skipped counts by package. |
+| `task test:conformance` | Run all shared conformance suites in both modes and replace the saved report; build the adapter first. |
+| `task test:conformance-tools` | Check report capture and publication using temporary Git repositories. |
 | `task check`    | Run format, build, vet, and test. |
 | `task release`  | Run checks and create an annotated Git tag from `VERSION`. |
 
@@ -41,7 +43,17 @@ task build
 yini-test-suite smoke --all-modes --adapter ./yini-test-adapter.exe --input '{input}' --mode '{mode}'
 ```
 
-The adapter writes parsed JSON to stdout and diagnostics to stderr. Replace `smoke` with `all` to run the full suite. All 542 cases in `0.4.0rc1` pass in both modes: 20 smoke cases and 522 golden cases. CI runs both the smoke and full conformance workflows.
+The adapter writes parsed JSON to stdout and diagnostics to stderr. On Linux and macOS, use `./yini-test-adapter` instead of `./yini-test-adapter.exe` in the smoke command.
+
+After the same installation and build steps, run the full suite with the command used by CI:
+
+```sh
+python scripts/run_conformance_tests.py
+```
+
+This runs all suites in lenient and strict modes, displays both output streams, and replaces `reports/conformance/yini-test-suite.txt` while preserving the suite's exit status. The Task shortcut is `task test:conformance`; use `task --exit-code test:conformance` when the exact exit code is needed. The [current report](../reports/conformance/yini-test-suite.txt) becomes available after the first CI publication. See the [README](../README.md#shared-conformance-tests) for publication and Git tracking behavior.
+
+Run `task test:conformance-tools` to verify report capture and publication. These Python standard-library tests use temporary Git repositories and never push to this repository's remote.
 
 ---
 

@@ -52,6 +52,18 @@ tasks:
     cmds:
       - go test -v -count=1 ./...
 
+  test:conformance:
+    desc: Run all shared conformance suites in both modes and replace the saved report (requires task build).
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - python scripts/run_conformance_tests.py
+
+  test:conformance-tools:
+    desc: Test conformance reporting and publication in temporary Git repositories.
+    dir: '{{.ROOT_DIR}}'
+    cmds:
+      - python -m unittest discover -s scripts -p "test_*.py" -v
+
   test:summary:
     desc: Run all Go tests without caching and show result counts by package.
     cmds:
