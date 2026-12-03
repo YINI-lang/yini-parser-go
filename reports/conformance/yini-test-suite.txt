@@ -1,4 +1,5 @@
-yini-test-suite 0.4.0rc1
+yini-test-suite 0.4.1rc1
+Options used: all --all-modes --adapter yini-parser-go
 
 Group: smoke / lenient
 PASS  "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yini_test/cases/smoke/lenient/valid/1-minimal.yini"
@@ -552,17 +553,18 @@ PASS  "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/yini
 
 ────────────────────────────────────────
 YINI Test Suite Summary
-yini-test-suite: 0.4.0rc1
+yini-test-suite: 0.4.1rc1
 Adapter: yini-parser-go
 Parser version: not detected
 YINI spec: 1.0.0-RC.7
 Test suite: "all"
+Run started: 2026-12-03 20:35:54 UTC
 
 Suite    Mode     Passed  Failed  Total  Duration
-smoke    lenient      10       0     10     49 ms
-smoke    strict       10       0     10     46 ms
-golden   lenient     280       0    280    1.08 s
-golden   strict      242       0    242    915 ms
+smoke    lenient      10       0     10     72 ms
+smoke    strict       10       0     10     35 ms
+golden   lenient     280       0    280    738 ms
+golden   strict      242       0    242    672 ms
 
-Summary: 542 passed, 0 failed, 542 total, duration 2.09 s
+Summary: 542 passed, 0 failed, 542 total, duration 1.52 s
 Result:  PASS
